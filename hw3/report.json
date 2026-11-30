@@ -1,0 +1,104 @@
+{
+  "levels": {
+    "DEBUG": 408,
+    "INFO": 923,
+    "WARNING": 262,
+    "ERROR": 37,
+    "CRITICAL": 5
+  },
+  "errors_by_hour_msk": {
+    "00": 1,
+    "01": 1,
+    "02": 0,
+    "03": 0,
+    "04": 23,
+    "05": 0,
+    "06": 0,
+    "07": 0,
+    "08": 0,
+    "09": 2,
+    "10": 2,
+    "11": 0,
+    "12": 2,
+    "13": 1,
+    "14": 1,
+    "15": 0,
+    "16": 1,
+    "17": 0,
+    "18": 0,
+    "19": 0,
+    "20": 0,
+    "21": 0,
+    "22": 2,
+    "23": 1
+  },
+  "top_errors": [
+    [
+      "Upstream returned HTTP <N>",
+      10
+    ],
+    [
+      "Connection refused by <N>.<N>.<N>.<N>:<N>",
+      7
+    ],
+    [
+      "Backup from <N>-<N>-<N> failed",
+      5
+    ],
+    [
+      "Платёж <N> отклонён банком",
+      5
+    ],
+    [
+      "Очередь заказов переполнена: <N> задач | ждём",
+      3
+    ]
+  ],
+  "longest_gap": {
+    "start": "2026-10-25T04:13:55+03:00",
+    "end": "2026-10-25T04:53:22+03:00",
+    "seconds": 2367
+  },
+  "bad_lines": [
+    {
+      "file": "billing.log",
+      "line_no": 46,
+      "reason": "неизвестный уровень 'WAR2026-10-24T18:12:57'"
+    },
+    {
+      "file": "billing.log",
+      "line_no": 71,
+      "reason": "неизвестный уровень 'FATAL'"
+    },
+    {
+      "file": "metrics.log",
+      "line_no": 52,
+      "reason": "day is out of range for month"
+    },
+    {
+      "file": "metrics.log",
+      "line_no": 289,
+      "reason": "day is out of range for month"
+    },
+    {
+      "file": "metrics.log",
+      "line_no": 353,
+      "reason": "ожидал 3 части через ' | ', а тут 1"
+    },
+    {
+      "file": "notify.log",
+      "line_no": 122,
+      "reason": "неизвестный уровень 'Critical'"
+    },
+    {
+      "file": "notify.log",
+      "line_no": 212,
+      "reason": "неизвестный уровень 'INF2026-10-25 03:22:08Z'"
+    },
+    {
+      "file": "notify.log",
+      "line_no": 262,
+      "reason": "hour must be in 0..23"
+    }
+  ]
+}

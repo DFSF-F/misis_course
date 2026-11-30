@@ -12,12 +12,15 @@ SERVER_TIMEZONES = {
 }
 # === КОНЕЦ ВАРИАНТА ===
 
+import json
+import re
 from datetime import UTC, datetime
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
 script_folder = Path(__file__).resolve().parent
 known_levels = ("DEBUG", "INFO", "WARNING", "ERROR", "CRITICAL")
+moscow = ZoneInfo("Europe/Moscow")
 
 
 def read_log(path: Path) -> str:
@@ -68,6 +71,43 @@ for path in sorted((script_folder / "logs").glob("*.log")):
             moment = moment.replace(fold=fold, tzinfo=zone)
         records.append((moment.astimezone(UTC), level, message))
 
+records.sort()
+
+levels = dict.fromkeys(known_levels, 0)
+hours = {f"{hour:02d}": 0 for hour in range(24)}
+templates = {}
+for moment, level, message in records:
+    levels[level] += 1
+    if level == "ERROR":
+        hour = moment.astimezone(moscow).hour
+        hours[f"{hour:02d}"] += 1
+        template = re.sub(r"\d+", "<N>", message)
+        templates[template] = templates.get(template, 0) + 1
+
+top_errors = sorted(templates.items(), key=lambda pair: (-pair[1], pair[0]))[
+    :5
+]
+
+moments = [record[0] for record in records]
+gap_start = gap_end = moments[0]
+gap_seconds = 0
+for earlier, later in zip(moments, moments[1:]):
+    seconds = int((later - earlier).total_seconds())
+    if seconds > gap_seconds:
+        gap_start, gap_end, gap_seconds = earlier, later, seconds
+
+report = {
+    "levels": levels,
+    "errors_by_hour_msk": hours,
+    "top_errors": [[template, count] for template, count in top_errors],
+    "longest_gap": {
+        "start": gap_start.astimezone(moscow).isoformat(),
+        "end": gap_end.astimezone(moscow).isoformat(),
+        "seconds": gap_seconds,
+    },
+    "bad_lines": bad_lines,
+}
+with open(script_folder / "report.json", "w", encoding="utf-8") as file:
+    json.dump(report, file, ensure_ascii=False, indent=2)
+
 print(f"Разобрано строк: {len(records)}, битых: {len(bad_lines)}")
-for bad_line in bad_lines:
-    print(f"  {bad_line['file']}:{bad_line['line_no']}: {bad_line['reason']}")
