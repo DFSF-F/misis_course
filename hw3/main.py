@@ -14,7 +14,7 @@ SERVER_TIMEZONES = {
 
 import json
 import re
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
@@ -110,4 +110,41 @@ report = {
 with open(script_folder / "report.json", "w", encoding="utf-8") as file:
     json.dump(report, file, ensure_ascii=False, indent=2)
 
+pattern = "%d.%m.%Y %H:%M:%S"
+start = gap_start.astimezone(moscow).strftime(pattern)
+end = gap_end.astimezone(moscow).strftime(pattern)
+duration = timedelta(seconds=gap_seconds)
+text = [
+    "ЧТО СЛУЧИЛОСЬ",
+    f"С {start} по {end} (московское время) "
+    "ни один сервер не написал ни строчки.",
+    f"Это самый длинный простой: {duration} ({gap_seconds} с).",
+    "Скорее всего, в это время сервис лежал.",
+]
+if top_errors:
+    template, count = top_errors[0]
+    text.append(f"Самая частая ошибка: {template}. Таких ошибок: {count}.")
+
+text += ["", "УРОВНИ"]
+for level in known_levels:
+    text.append(f"  {level:<10}{levels[level]}")
+
+text += ["", "ОШИБКИ (ERROR) ПО ЧАСАМ ПО МОСКВЕ"]
+for hour, count in hours.items():
+    if count:
+        text.append(f"  {hour}:00-{hour}:59  {count}")
+
+text += ["", "ТОП ОШИБОК (числа в сообщениях заменены на <N>)"]
+for template, count in top_errors:
+    text.append(f"  {count:>4}  {template}")
+
+text += ["", "БИТЫЕ СТРОКИ"]
+for bad_line in bad_lines:
+    text.append(
+        f"  {bad_line['file']}:{bad_line['line_no']}: {bad_line['reason']}"
+    )
+
+(script_folder / "report.txt").write_text(
+    "\n".join(text) + "\n", encoding="utf-8"
+)
 print(f"Разобрано строк: {len(records)}, битых: {len(bad_lines)}")
